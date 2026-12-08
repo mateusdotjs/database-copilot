@@ -20,7 +20,8 @@ export class Copilot {
 
   async ask(question: string) {
     const nodes = createNodes({
-      model: this.agent.agent,
+      database: this.agent.database,
+      classifier: this.agent.classifier,
       getSchemaTool: this.tools.getSchemaTool,
       executeQueryTool: this.tools.executeQueryTool,
     });

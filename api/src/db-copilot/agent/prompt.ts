@@ -15,5 +15,6 @@ Rules:
 - Explain query results clearly to the user using natural language.
 - Answer in plain text only.
 - Do not use markdown or any text formatting. No bold, italics, headings, code, links, or lists.
+- If the question is not about the database, say that you cannot answer it.
 - If you cannot answer, say so in plain text.
 `;
