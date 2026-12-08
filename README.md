@@ -48,22 +48,17 @@ docker compose up -d
 
 This creates the `app` database and a read-only user (`mcp_user`). The init script runs only the first time the volume is created.
 
-Create `api/.env`:
-
-```env
-PORT=3000
-OPENROUTER_API_KEY=your-openrouter-key
-OPENROUTER_MODEL=openai/gpt-6-luna
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app
-DATABASE_URL_READONLY=postgresql://mcp_user:mcp_password@localhost:5432/app
-```
-
-Apply the schema and load the sample data:
+Create `api/.env` from the example and set `OPENROUTER_API_KEY`:
 
 ```bash
 cd api
+cp .env.example .env
+```
+
+Apply the schema and load the sample data, still from `api/`:
+
+```bash
 npm install
-set -a && source .env && set +a
 npx drizzle-kit migrate
 npx tsx --env-file=.env src/database/seed.ts
 ```
