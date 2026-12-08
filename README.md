@@ -8,9 +8,9 @@ The UI is a single input with a few example questions (best-selling product, cus
 
 The interesting part is the agent loop. Everything else is there to host it.
 
-**Agent runtime.** [LangGraph](https://langchain-ai.github.io/langgraph/) (`@langchain/langgraph`) owns the workflow. Each question starts a `StateGraph`: load the schema, call the model, and keep looping through SQL until the model stops requesting tools. Tool calls run through LangGraph's `ToolNode`.
+**Agent runtime.** [LangGraph](https://langchain-ai.github.io/langgraph/) (`@langchain/langgraph`) owns the workflow. Each question starts a `StateGraph`: classify the question, then load the schema, call the database model, and keep looping through SQL until the model stops requesting tools. Tool calls run through LangGraph's `ToolNode`.
 
-**Model.** The agent is a [LangChain](https://js.langchain.com/) chat model backed by [OpenRouter](https://openrouter.ai/) (`@langchain/openrouter`). The model id comes from `OPENROUTER_MODEL`, so you can swap providers without touching the graph.
+**Model.** Two [LangChain](https://js.langchain.com/) chat models are backed by [OpenRouter](https://openrouter.ai/) (`@langchain/openrouter`) and share `OPENROUTER_API_KEY`. `DATABASE_AGENT_MODEL` answers from the database. `CLASSIFIER_AGENT_MODEL` only decides whether the question is in scope. Both are `nvidia/nemotron-3.5-lightning:free`. Either id can be swapped without touching the graph.
 
 **Tools.** The in-app agent binds LangChain tools that call the database service directly. The model never gets a database connection. It only sees those tools. `execute_query` uses a Postgres role limited to `SELECT`.
 
@@ -28,10 +28,11 @@ The interesting part is the agent loop. Everything else is there to host it.
 ## How it works
 
 1. The UI posts the question to `POST /questions`.
-2. The graph loads the schema and injects the result into the system prompt.
-3. The OpenRouter model answers, or emits a tool call for `execute_query`.
-4. If it asked for SQL, LangGraph runs the query on the read-only role and sends the rows back to the model.
-5. That loop repeats until the model returns plain text. Markdown is stripped before the response goes to the UI.
+2. The classifier decides whether the whole question is about the sales data. If it is not, or if the question is mixed, the API returns a fixed refusal and stops.
+3. When the question is in scope, the graph loads the schema and injects the result into the system prompt.
+4. The database model answers, or emits a tool call for `execute_query`.
+5. If it asked for SQL, LangGraph runs the query on the read-only role and sends the rows back to the model.
+6. That loop repeats until the model returns plain text. Markdown is stripped before the response goes to the UI.
 
 ## Requirements
 
