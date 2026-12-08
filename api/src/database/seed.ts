@@ -210,14 +210,14 @@ const orderData = [
     id: '40000000-0000-4000-8000-000000000002',
     customerId: customerData[1].id,
     status: 'shipped',
-    totalAmount: '409.70',
+    totalAmount: '409.80',
     createdAt: new Date('2026-02-14T17:40:00.000Z'),
   },
   {
     id: '40000000-0000-4000-8000-000000000003',
     customerId: customerData[2].id,
     status: 'paid',
-    totalAmount: '829.80',
+    totalAmount: '829.50',
     createdAt: new Date('2026-03-02T10:10:00.000Z'),
   },
   {
@@ -231,7 +231,7 @@ const orderData = [
     id: '40000000-0000-4000-8000-000000000005',
     customerId: customerData[4].id,
     status: 'delivered',
-    totalAmount: '329.60',
+    totalAmount: '329.40',
     createdAt: new Date('2026-05-11T14:30:00.000Z'),
   },
   {
@@ -245,14 +245,14 @@ const orderData = [
     id: '40000000-0000-4000-8000-000000000007',
     customerId: customerData[6].id,
     status: 'pending',
-    totalAmount: '699.70',
+    totalAmount: '709.50',
     createdAt: new Date('2026-07-30T19:50:00.000Z'),
   },
   {
     id: '40000000-0000-4000-8000-000000000008',
     customerId: customerData[7].id,
     status: 'delivered',
-    totalAmount: '6299.80',
+    totalAmount: '6799.80',
     createdAt: new Date('2026-08-17T12:00:00.000Z'),
   },
   {
@@ -266,7 +266,7 @@ const orderData = [
     id: '40000000-0000-4000-8000-000000000010',
     customerId: customerData[2].id,
     status: 'shipped',
-    totalAmount: '629.70',
+    totalAmount: '619.70',
     createdAt: new Date('2026-10-21T11:35:00.000Z'),
   },
 ] satisfies (typeof orders.$inferInsert)[];
@@ -368,14 +368,14 @@ const orderItemData = [
     orderId: orderData[6].id,
     productId: productData[5].id,
     quantity: 1,
-    unitPrice: '100.10',
+    unitPrice: '109.90',
   },
   {
     id: '50000000-0000-4000-8000-000000000015',
     orderId: orderData[7].id,
     productId: productData[0].id,
     quantity: 1,
-    unitPrice: '5999.90',
+    unitPrice: '6499.90',
   },
   {
     id: '50000000-0000-4000-8000-000000000016',
@@ -410,7 +410,7 @@ const orderItemData = [
     orderId: orderData[9].id,
     productId: productData[6].id,
     quantity: 1,
-    unitPrice: '69.90',
+    unitPrice: '59.90',
   },
 ] satisfies (typeof orderItems.$inferInsert)[];
 
