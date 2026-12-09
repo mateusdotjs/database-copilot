@@ -1,5 +1,5 @@
 import { END, START, StateGraph } from '@langchain/langgraph';
-import { AIMessage } from '@langchain/core/messages';
+import { AIMessage, ToolMessage } from '@langchain/core/messages';
 import type { GraphNodes } from './nodes.js';
 import { stateSchema } from './state.js';
 
@@ -19,24 +19,45 @@ export function readAnswer(state: typeof stateSchema.State) {
 
   return {
     answer: text || EMPTY_ANSWER,
-    queries: readQueries(state),
+    queries: text ? readQueries(state) : [],
   };
 }
 
 function readQueries(state: typeof stateSchema.State) {
-  return state.messages.flatMap((message) => {
-    if (!AIMessage.isInstance(message)) {
-      return [];
-    }
+  const succeeded = new Set(
+    state.messages.flatMap((message) => {
+      if (
+        !ToolMessage.isInstance(message) ||
+        message.status !== 'success' ||
+        message.name !== 'execute_query'
+      ) {
+        return [];
+      }
 
-    return (message.tool_calls ?? []).flatMap((call) => {
-      const query = call.args.query;
+      return [message.tool_call_id];
+    }),
+  );
 
-      return call.name === 'execute_query' && typeof query === 'string'
-        ? [query]
-        : [];
-    });
-  });
+  const query = state.messages
+    .flatMap((message) => {
+      if (!AIMessage.isInstance(message)) {
+        return [];
+      }
+
+      return (message.tool_calls ?? []).flatMap((call) => {
+        const sql = call.args.query;
+
+        return call.name === 'execute_query' &&
+          typeof sql === 'string' &&
+          call.id != null &&
+          succeeded.has(call.id)
+          ? [sql]
+          : [];
+      });
+    })
+    .at(-1);
+
+  return query ? [query] : [];
 }
 
 export function routeAfterClassify(state: typeof stateSchema.State) {

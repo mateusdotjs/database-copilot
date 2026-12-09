@@ -53,6 +53,15 @@ export class ToolsService {
   async executeQuery(query: string) {
     await assertSingleSelect(query);
 
-    return this.db.execute(sql.raw(query));
+    try {
+      return await this.db.execute(sql.raw(query));
+    } catch (error) {
+      const cause =
+        error instanceof Error && error.cause instanceof Error
+          ? error.cause.message
+          : undefined;
+
+      throw new Error(cause ?? 'Query failed');
+    }
   }
 }
