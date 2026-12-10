@@ -8,11 +8,11 @@ The UI is a single input with a few example questions (best-selling product, cus
 
 The interesting part is the agent loop. Everything else is there to host it.
 
-**Agent runtime.** [LangGraph](https://langchain-ai.github.io/langgraph/) (`@langchain/langgraph`) owns the workflow. Each question starts a `StateGraph`: classify the question, then load the schema, call the database model, and keep looping through SQL until the model stops requesting tools. Tool calls run through LangGraph's `ToolNode`.
+**Agent runtime.** [LangGraph](https://langchain-ai.github.io/langgraph/) (`@langchain/langgraph`) owns the workflow. Each question starts a `StateGraph`: classify the question, then load the schema, call the answer model, and keep looping through SQL until the model stops requesting tools. Tool calls run through LangGraph's `ToolNode`.
 
-**Model.** Two [LangChain](https://js.langchain.com/) chat models are backed by [OpenRouter](https://openrouter.ai/) (`@langchain/openrouter`) and share `OPENROUTER_API_KEY`. `DATABASE_AGENT_MODEL` answers from the database. `CLASSIFIER_AGENT_MODEL` only decides whether the question is in scope. Both are `nvidia/nemotron-3.5-lightning:free`. Either id can be swapped without touching the graph.
+**Model.** Two [LangChain](https://js.langchain.com/) chat models are backed by [OpenRouter](https://openrouter.ai/) (`@langchain/openrouter`) and share `OPENROUTER_API_KEY`. `ANSWER_MODEL` answers from the database. `CLASSIFIER_AGENT_MODEL` only decides whether the question is in scope. Both are `nvidia/nemotron-3.5-lightning:free`. Either id can be swapped without touching the graph.
 
-**Tools.** The in-app agent binds LangChain tools that call the database service directly. The model never gets a database connection. It only sees those tools. `execute_query` uses a Postgres role limited to `SELECT`.
+**Tools.** The graph loads the schema and injects it into the prompt. The in-app model only binds `execute_query`, which calls the database service directly. The model never gets a database connection. `execute_query` uses a Postgres role limited to `SELECT`.
 
 **MCP.** [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview) exposes the same two operations as a server named `db-copilot` at `/mcp`, for other agents. The in-app agent does not connect to it.
 
@@ -30,7 +30,7 @@ The interesting part is the agent loop. Everything else is there to host it.
 1. The UI posts the question to `POST /questions`.
 2. The classifier decides whether the whole question is about the sales data. If it is not, or if the question is mixed, the API returns a fixed refusal and stops.
 3. When the question is in scope, the graph loads the schema and injects the result into the system prompt.
-4. The database model answers, or emits a tool call for `execute_query`.
+4. The answer model answers, or emits a tool call for `execute_query`.
 5. If it asked for SQL, LangGraph runs the query on the read-only role and sends the rows back to the model.
 6. That loop repeats until the model returns plain text. Markdown is stripped before the response goes to the UI.
 
