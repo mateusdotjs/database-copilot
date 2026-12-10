@@ -44,8 +44,31 @@ export class ToolsService {
     AND tc.table_schema = 'public'
   `);
 
+    const columnsWithStatusValues = await Promise.all(
+      columns.map(async (column) => {
+        if (column.columnName !== 'status') {
+          return column;
+        }
+
+        const values = await this.db.execute<{ value: string }>(
+          sql`
+            SELECT DISTINCT ${sql.identifier(column.columnName)} AS value
+            FROM ${sql.identifier('public')}.${sql.identifier(column.tableName)}
+            WHERE ${sql.identifier(column.columnName)} IS NOT NULL
+            ORDER BY 1
+          `,
+          'objects',
+        );
+
+        return {
+          ...column,
+          values: values.map((row) => row.value),
+        };
+      }),
+    );
+
     return {
-      columns,
+      columns: columnsWithStatusValues,
       foreignKeys,
     };
   }
