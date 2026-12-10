@@ -7,16 +7,16 @@ import { AGENT_PROMPT } from '../agent/prompt.js';
 import { stateSchema } from './state.js';
 
 interface CreateNodesParams {
-  database: ChatOpenRouter;
+  answer: ChatOpenRouter;
   classifier: ChatOpenRouter;
-  getSchemaTool: StructuredTool;
+  loadSchema: () => Promise<unknown>;
   executeQueryTool: StructuredTool;
 }
 
 export function createNodes({
-  database,
+  answer,
   classifier,
-  getSchemaTool,
+  loadSchema,
   executeQueryTool,
 }: CreateNodesParams) {
   return {
@@ -33,15 +33,15 @@ export function createNodes({
     },
 
     get_schema: async () => {
-      const schema = await getSchemaTool.invoke({});
+      const schema = await loadSchema();
 
       return {
-        schema: String(schema),
+        schema: JSON.stringify(schema),
       };
     },
 
     agent: async (state: typeof stateSchema.State) => {
-      const response = await database
+      const response = await answer
         .bindTools([executeQueryTool])
         .invoke([
           new SystemMessage(

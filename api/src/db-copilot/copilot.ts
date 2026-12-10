@@ -1,32 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { HumanMessage } from '@langchain/core/messages';
 import { GraphRecursionError } from '@langchain/langgraph';
-import { Agent } from './agent/model.js';
-import { createAgentTools } from './agent/tools.js';
-import { ToolsService } from './mcp/tools.service.js';
+import { Models } from './models.js';
+import { createExecuteQueryTool } from './agent/tools.js';
+import { ToolsService } from './tools.service.js';
 import { createNodes } from './graph/nodes.js';
 import { createGraph, EMPTY_ANSWER, readAnswer } from './graph/graph.js';
 
 @Injectable()
 export class Copilot {
-  private readonly tools: ReturnType<typeof createAgentTools>;
+  private readonly graph: ReturnType<typeof createGraph>;
 
-  constructor(
-    private readonly agent: Agent,
-    tools: ToolsService,
-  ) {
-    this.tools = createAgentTools(tools);
+  constructor(models: Models, tools: ToolsService) {
+    this.graph = createGraph(
+      createNodes({
+        answer: models.answer,
+        classifier: models.classifier,
+        loadSchema: () => tools.getSchema(),
+        executeQueryTool: createExecuteQueryTool(tools),
+      }),
+    );
   }
 
   async ask(question: string) {
-    const nodes = createNodes({
-      database: this.agent.database,
-      classifier: this.agent.classifier,
-      getSchemaTool: this.tools.getSchemaTool,
-      executeQueryTool: this.tools.executeQueryTool,
-    });
     try {
-      const state = await createGraph(nodes).invoke(
+      const state = await this.graph.invoke(
         { messages: [new HumanMessage(question)] },
         { recursionLimit: 8 },
       );

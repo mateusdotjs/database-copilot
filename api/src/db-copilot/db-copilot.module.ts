@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ToolsService } from './mcp/tools.service.js';
+import { ToolsService } from './tools.service.js';
 import { Tools } from './mcp/tools.js';
-import { Agent } from './agent/model.js';
+import { Models } from './models.js';
 import { Copilot } from './copilot.js';
 
 @Module({
-  providers: [ToolsService, Tools, Agent, Copilot],
+  providers: [ToolsService, Tools, Models, Copilot],
   exports: [Copilot],
 })
 export class DbCopilotModule {}

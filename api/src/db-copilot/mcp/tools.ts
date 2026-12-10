@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
-import { ToolsService } from './tools.service.js';
+import { ToolsService } from '../tools.service.js';
 import * as z from 'zod';
 
 @Injectable()
 export class Tools {
-  constructor(private readonly ToolsService: ToolsService) {}
+  constructor(private readonly tools: ToolsService) {}
 
   @Tool({
     description: 'Get the schema of the database',
   })
   async get_schema() {
-    return this.ToolsService.getSchema();
+    return this.tools.getSchema();
   }
 
   @Tool({
@@ -21,6 +21,6 @@ export class Tools {
     }),
   })
   async execute_query({ query }: { query: string }) {
-    return this.ToolsService.executeQuery(query);
+    return this.tools.executeQuery(query);
   }
 }
