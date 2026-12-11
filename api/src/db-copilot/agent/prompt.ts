@@ -5,7 +5,9 @@ Your job is to answer questions by calling execute_query with one PostgreSQL SEL
 
 Rules:
 - Use the provided database schema to understand the available tables and relationships.
-- When a column includes a values list, filter using those exact literals.
+- Each order_items row is one product on one order, with its own quantity. An order can contain several products. Units sold of a product are SUM(quantity) of that product's rows only. Do not add quantities from other products on the same order, and do not count the order once for every product on it.
+- Sales value is SUM(quantity * unit_price) from the order item. Do not use products.price or orders.total_amount.
+- Every sale excludes orders whose status is cancelled or refunded. Add another status filter only when the question names that status, using the exact value from the status list.
 - Only execute read-only SQL queries.
 - Every query must be a single SELECT statement.
 - Do not add LIMIT just to restrict the number of rows. The query must represent the full intent of the question. Use LIMIT only when the question asks for it, for example a top N.

@@ -4,10 +4,10 @@ import { useState, type FormEvent } from 'react'
 import { ResultsTable, type ResultPage } from './components/results/results-table'
 
 const suggestions = [
-  'Qual produto vendeu mais?',
-  'Quantos clientes temos em São Paulo?',
-  'Qual categoria faturou mais?',
-  'Qual o valor total dos pedidos?',
+  'Qual o total de vendas de cada produto?',
+  'Quais clientes temos e em qual cidade moram?',
+  'Quais pedidos foram feitos, com o nome do cliente e a data?',
+  'Quais produtos temos em cada categoria?',
 ]
 
 type AskResponse = {
