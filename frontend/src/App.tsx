@@ -93,9 +93,11 @@ export default function App() {
 
         {ask.isSuccess && (
           <>
-            <p className="mt-6 text-lg leading-relaxed whitespace-pre-wrap">
-              {ask.data.answer}
-            </p>
+            {ask.data.answer && (
+              <p className="mt-6 text-lg leading-relaxed whitespace-pre-wrap">
+                {ask.data.answer}
+              </p>
+            )}
             {ask.data.pagination && ask.data.columns.length > 0 && (
               <div className="mt-6">
                 <ResultsTable

@@ -15,12 +15,11 @@ export function readAnswer(state: typeof stateSchema.State) {
     return { answer: OUT_OF_SCOPE_ANSWER, hasResult: false };
   }
 
-  const text = state.messages.at(-1)?.text.trim() ?? '';
+  if (hasSuccessfulQuery(state)) {
+    return { answer: '', hasResult: true };
+  }
 
-  return {
-    answer: text || EMPTY_ANSWER,
-    hasResult: text ? hasSuccessfulQuery(state) : false,
-  };
+  return { answer: EMPTY_ANSWER, hasResult: false };
 }
 
 function hasSuccessfulQuery(state: typeof stateSchema.State) {
@@ -71,6 +70,22 @@ export function routeAfterAgent(state: typeof stateSchema.State) {
   return sqlCalls <= MAX_SQL_CALLS ? 'execute_sql' : END;
 }
 
+export function routeAfterExecute(state: typeof stateSchema.State) {
+  const message = state.messages.at(-1);
+  const failed =
+    ToolMessage.isInstance(message) && message.status === 'error';
+
+  if (!failed) {
+    return END;
+  }
+
+  const sqlCalls = state.messages.filter(
+    (entry) => AIMessage.isInstance(entry) && !!entry.tool_calls?.length,
+  ).length;
+
+  return sqlCalls < MAX_SQL_CALLS ? 'agent' : END;
+}
+
 export function createGraph(nodes: GraphNodes) {
   return new StateGraph(stateSchema)
     .addNode('classify', nodes.classify)
@@ -88,6 +103,9 @@ export function createGraph(nodes: GraphNodes) {
       [END]: END,
     })
 
-    .addEdge('execute_sql', 'agent')
+    .addConditionalEdges('execute_sql', routeAfterExecute, {
+      agent: 'agent',
+      [END]: END,
+    })
     .compile();
 }
