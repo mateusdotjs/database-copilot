@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { QuestionsModule } from './questions/questions.module.js';
+import { ResultsModule } from './results/results.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { QuestionsModule } from './questions/questions.module.js';
       }),
     }),
     QuestionsModule,
+    ResultsModule,
   ],
   controllers: [],
   providers: [],

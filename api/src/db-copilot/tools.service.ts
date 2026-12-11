@@ -2,11 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { ResultsService } from '../results/results.service.js';
 import { assertSingleSelect } from './validate-query.js';
 
 @Injectable()
 export class ToolsService {
-  constructor(@InjectDrizzle('readonly') private readonly db: NodePgDatabase) {}
+  constructor(
+    @InjectDrizzle('readonly') private readonly db: NodePgDatabase,
+    private readonly results: ResultsService,
+  ) {}
 
   async getSchema() {
     const columns = await this.db
@@ -76,15 +80,6 @@ export class ToolsService {
   async executeQuery(query: string) {
     await assertSingleSelect(query);
 
-    try {
-      return await this.db.execute(sql.raw(query));
-    } catch (error) {
-      const cause =
-        error instanceof Error && error.cause instanceof Error
-          ? error.cause.message
-          : undefined;
-
-      throw new Error(cause ?? 'Query failed');
-    }
+    return this.results.runQuery(query);
   }
 }

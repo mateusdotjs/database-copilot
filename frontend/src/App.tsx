@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
+import { ResultsTable, type ResultPage } from './components/results/results-table'
+
 const suggestions = [
   'Qual produto vendeu mais?',
   'Quantos clientes temos em São Paulo?',
@@ -11,6 +13,9 @@ const suggestions = [
 type AskResponse = {
   answer: string
   queries: string[]
+  columns: ResultPage['columns']
+  rows: ResultPage['rows']
+  pagination: ResultPage['pagination'] | null
 }
 
 async function askQuestion(question: string) {
@@ -41,7 +46,7 @@ export default function App() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-neutral-100 px-4 py-10 text-neutral-900">
-      <div className="w-full max-w-xl">
+      <div className="w-full max-w-3xl">
         <form className="flex gap-2" onSubmit={handleSubmit}>
           <label className="sr-only" htmlFor="question">
             Pergunta sobre os dados
@@ -92,6 +97,19 @@ export default function App() {
             <p className="mt-6 text-lg leading-relaxed whitespace-pre-wrap">
               {ask.data.answer}
             </p>
+            {ask.data.pagination && ask.data.columns.length > 0 && (
+              <div className="mt-6">
+                <ResultsTable
+                  key={ask.submittedAt}
+                  queryKey={ask.submittedAt}
+                  initial={{
+                    columns: ask.data.columns,
+                    rows: ask.data.rows,
+                    pagination: ask.data.pagination,
+                  }}
+                />
+              </div>
+            )}
             {ask.data.queries.length > 0 && (
               <div className="mt-4 flex flex-col gap-2">
                 {ask.data.queries.map((query, index) => (

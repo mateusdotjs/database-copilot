@@ -414,20 +414,362 @@ const orderItemData = [
   },
 ] satisfies (typeof orderItems.$inferInsert)[];
 
+const MIN_ROWS = 50;
+
+const ORDER_STATUSES = [
+  'pending',
+  'processing',
+  'paid',
+  'shipped',
+  'delivered',
+  'cancelled',
+  'refunded',
+] as const;
+
+function seedId(group: number, sequence: number): string {
+  return `${group}0000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`;
+}
+
+function money(cents: number): string {
+  const whole = Math.floor(cents / 100);
+  const fraction = String(cents % 100).padStart(2, '0');
+  return `${whole}.${fraction}`;
+}
+
+function toCents(value: string): number {
+  const [whole, fraction = '00'] = value.split('.');
+  return Number(whole) * 100 + Number(fraction.padEnd(2, '0').slice(0, 2));
+}
+
+function emailFromName(name: string, sequence: number): string {
+  const local = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.|\.$/g, '');
+
+  return `${local}.${sequence}@example.com`;
+}
+
+function requireNames(names: readonly string[], needed: number, label: string) {
+  if (names.length < needed) {
+    throw new Error(
+      `Seed needs ${needed} extra ${label}, but only ${names.length} were provided.`,
+    );
+  }
+
+  return names.slice(0, needed);
+}
+
+const extraCategoryNames = [
+  'Informática',
+  'Celulares e Acessórios',
+  'Áudio e Vídeo',
+  'Games',
+  'Beleza',
+  'Saúde',
+  'Pet Shop',
+  'Brinquedos',
+  'Moda Feminina',
+  'Moda Masculina',
+  'Calçados',
+  'Bebês',
+  'Automotivo',
+  'Ferramentas',
+  'Jardim',
+  'Móveis',
+  'Decoração',
+  'Cama, Mesa e Banho',
+  'Eletrodomésticos',
+  'Alimentos',
+  'Bebidas',
+  'Vinhos',
+  'Instrumentos Musicais',
+  'Fotografia',
+  'Relógios',
+  'Joias e Bijuterias',
+  'Óculos',
+  'Malas e Viagem',
+  'Camping',
+  'Fitness',
+  'Natação',
+  'Futebol',
+  'Artesanato',
+  'Material Escolar',
+  'Escritório',
+  'Impressão',
+  'Filmes e Séries',
+  'Música',
+  'HQs e Mangás',
+  'Educação',
+  'Idiomas',
+  'Construção',
+  'Iluminação',
+  'Segurança',
+  'Limpeza',
+];
+
+const extraCustomerNames = [
+  'Igor Pereira',
+  'Juliana Ferreira',
+  'Kaique Rodrigues',
+  'Larissa Martins',
+  'Marcelo Gomes',
+  'Natália Barbosa',
+  'Otávio Ribeiro',
+  'Patrícia Carvalho',
+  'Rafael Araújo',
+  'Sabrina Melo',
+  'Thiago Cardoso',
+  'Úrsula Teixeira',
+  'Vinícius Correia',
+  'Wanda Nascimento',
+  'Xavier Moreira',
+  'Yasmin Freitas',
+  'Amanda Cavalcanti',
+  'Bernardo Dias',
+  'Camila Castro',
+  'Daniel Pinto',
+  'Eduarda Mendes',
+  'Fernando Azevedo',
+  'Helena Cunha',
+  'Isabela Monteiro',
+  'João Campos',
+  'Karina Vieira',
+  'Lucas Nunes',
+  'Marina Ramos',
+  'Nicolas Duarte',
+  'Olívia Lopes',
+  'Pedro Batista',
+  'Renata Farias',
+  'Samuel Andrade',
+  'Tatiane Machado',
+  'Valentina Reis',
+  'William Borges',
+  'Yago Moura',
+  'Alice Pires',
+  'Caio Tavares',
+  'Beatriz Figueiredo',
+  'Eduardo Barros',
+  'Fernanda Peixoto',
+];
+
+const extraLocations = [
+  { city: 'Porto Alegre', state: 'RS' },
+  { city: 'Fortaleza', state: 'CE' },
+  { city: 'Manaus', state: 'AM' },
+  { city: 'Belém', state: 'PA' },
+  { city: 'Vitória', state: 'ES' },
+  { city: 'Natal', state: 'RN' },
+  { city: 'João Pessoa', state: 'PB' },
+  { city: 'Maceió', state: 'AL' },
+  { city: 'São Luís', state: 'MA' },
+  { city: 'Teresina', state: 'PI' },
+  { city: 'Campo Grande', state: 'MS' },
+  { city: 'Cuiabá', state: 'MT' },
+  { city: 'Aracaju', state: 'SE' },
+  { city: 'Macapá', state: 'AP' },
+  { city: 'Boa Vista', state: 'RR' },
+  { city: 'Palmas', state: 'TO' },
+  { city: 'Rio Branco', state: 'AC' },
+  { city: 'Brasília', state: 'DF' },
+  { city: 'Campinas', state: 'SP' },
+  { city: 'Niterói', state: 'RJ' },
+  { city: 'Londrina', state: 'PR' },
+  { city: 'Joinville', state: 'SC' },
+  { city: 'Uberlândia', state: 'MG' },
+  { city: 'Santos', state: 'SP' },
+];
+
+const extraProductNames = [
+  'Monitor 27 polegadas',
+  'Mouse sem fio',
+  'Webcam Full HD',
+  'SSD 1 TB',
+  'Carregador USB-C',
+  'Smartwatch',
+  'Caixa de som Bluetooth',
+  'Tablet 10 polegadas',
+  'Roteador Wi-Fi',
+  'Headset gamer',
+  'Air fryer 4L',
+  'Liquidificador',
+  'Panela de pressão',
+  'Aspirador de pó',
+  'Ferro de passar',
+  'Jogo de cama casal',
+  'Toalha de banho',
+  'Luminária de mesa',
+  'Organizador de gaveta',
+  'Design Patterns',
+  'Refatoração',
+  'Domain-Driven Design',
+  '1984',
+  'Dom Casmurro',
+  'Corda de pular',
+  'Bola de futebol',
+  'Tênis de corrida',
+  'Garrafa térmica',
+  'Colchonete de yoga',
+  'Marca-texto',
+  'Grampeador',
+  'Pasta catálogo',
+  'Calculadora científica',
+  'Agenda 2026',
+  'Mochila escolar',
+  'Estojo',
+  'Régua de metal',
+  'Bloco de notas',
+];
+
+const PRICE_CENTS = [
+  2990, 4990, 8990, 12990, 18990, 24990, 45990, 79990, 129990, 249990,
+];
+
+const categoryRows = [
+  ...categoryData,
+  ...requireNames(
+    extraCategoryNames,
+    MIN_ROWS - categoryData.length,
+    'categories',
+  ).map((name, index) => ({
+    id: seedId(1, categoryData.length + index + 1),
+    name,
+  })),
+] satisfies (typeof categories.$inferInsert)[];
+
+const customerRows = [
+  ...customerData,
+  ...requireNames(
+    extraCustomerNames,
+    MIN_ROWS - customerData.length,
+    'customers',
+  ).map((name, index) => {
+    const sequence = customerData.length + index + 1;
+    const location = extraLocations[index % extraLocations.length];
+
+    return {
+      id: seedId(2, sequence),
+      name,
+      email: emailFromName(name, sequence),
+      city: location.city,
+      state: location.state,
+    };
+  }),
+] satisfies (typeof customers.$inferInsert)[];
+
+const productRows = [
+  ...productData,
+  ...requireNames(
+    extraProductNames,
+    MIN_ROWS - productData.length,
+    'products',
+  ).map((name, index) => {
+    const sequence = productData.length + index + 1;
+    const priceCents =
+      PRICE_CENTS[index % PRICE_CENTS.length] + (index % 3) * 1000;
+    const costCents = Math.round(priceCents * (0.52 + (index % 5) * 0.04));
+
+    return {
+      id: seedId(3, sequence),
+      name,
+      price: money(priceCents),
+      costPrice: money(costCents),
+      stockQuantity: 3 + ((index * 7) % 97),
+      categoryId:
+        categoryRows[(index + categoryData.length) % categoryRows.length].id,
+    };
+  }),
+] satisfies (typeof products.$inferInsert)[];
+
+const extraOrders: (typeof orders.$inferInsert)[] = [];
+const extraOrderItems: (typeof orderItems.$inferInsert)[] = [];
+let nextItemSequence = orderItemData.length + 1;
+
+for (let offset = 0; offset < MIN_ROWS - orderData.length; offset++) {
+  const sequence = orderData.length + offset + 1;
+  const orderId = seedId(4, sequence);
+  const lineCount = offset % 4 === 0 ? 3 : offset % 2 === 0 ? 2 : 1;
+  let totalCents = 0;
+
+  for (let line = 0; line < lineCount; line++) {
+    const product = productRows[(offset * 5 + line * 11) % productRows.length];
+    const quantity = ((offset + line) % 3) + 1;
+
+    if (!product.id || !product.price) {
+      throw new Error('Seed product is missing id or price.');
+    }
+
+    totalCents += toCents(product.price) * quantity;
+    extraOrderItems.push({
+      id: seedId(5, nextItemSequence),
+      orderId,
+      productId: product.id,
+      quantity,
+      unitPrice: product.price,
+    });
+    nextItemSequence += 1;
+  }
+
+  extraOrders.push({
+    id: orderId,
+    customerId: customerRows[offset % customerRows.length].id,
+    status: ORDER_STATUSES[offset % ORDER_STATUSES.length],
+    totalAmount: money(totalCents),
+    createdAt: new Date(
+      Date.UTC(
+        2026,
+        offset % 12,
+        (offset % 27) + 1,
+        9 + (offset % 10),
+        (offset * 7) % 60,
+      ),
+    ),
+  });
+}
+
+const orderRows = [
+  ...orderData,
+  ...extraOrders,
+] satisfies (typeof orders.$inferInsert)[];
+const orderItemRows = [
+  ...orderItemData,
+  ...extraOrderItems,
+] satisfies (typeof orderItems.$inferInsert)[];
+
+const rowCounts = {
+  categories: categoryRows.length,
+  customers: customerRows.length,
+  products: productRows.length,
+  orders: orderRows.length,
+  order_items: orderItemRows.length,
+};
+
+for (const [table, count] of Object.entries(rowCounts)) {
+  if (count < MIN_ROWS) {
+    throw new Error(
+      `Seed for ${table} has ${count} rows; expected at least ${MIN_ROWS}.`,
+    );
+  }
+}
+
 async function seed() {
   await db.transaction(async (tx) => {
-    await tx.insert(categories).values(categoryData).onConflictDoNothing();
+    await tx.insert(categories).values(categoryRows).onConflictDoNothing();
 
-    await tx.insert(customers).values(customerData).onConflictDoNothing();
+    await tx.insert(customers).values(customerRows).onConflictDoNothing();
 
-    await tx.insert(products).values(productData).onConflictDoNothing();
+    await tx.insert(products).values(productRows).onConflictDoNothing();
 
-    await tx.insert(orders).values(orderData).onConflictDoNothing();
+    await tx.insert(orders).values(orderRows).onConflictDoNothing();
 
-    await tx.insert(orderItems).values(orderItemData).onConflictDoNothing();
+    await tx.insert(orderItems).values(orderItemRows).onConflictDoNothing();
   });
 
-  console.info('Database seeded successfully.');
+  console.info(
+    `Database seeded successfully (${rowCounts.categories} categories, ${rowCounts.customers} customers, ${rowCounts.products} products, ${rowCounts.orders} orders, ${rowCounts.order_items} order items).`,
+  );
 }
 
 try {

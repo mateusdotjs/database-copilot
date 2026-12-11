@@ -4,7 +4,6 @@ const WRITE_STATEMENTS = new Set(['InsertStmt', 'UpdateStmt', 'DeleteStmt']);
 
 const PARSE_ERROR = 'Could not parse the SQL. Send one SELECT statement.';
 const SINGLE_SELECT = 'Only a single SELECT is allowed.';
-const LIMIT_REQUIRED = 'The SELECT must include a LIMIT.';
 
 export async function assertSingleSelect(query: string) {
   let parsed: Awaited<ReturnType<typeof parse>>;
@@ -31,13 +30,6 @@ export async function assertSingleSelect(query: string) {
 
   if (select.intoClause || containsWrite(stmt)) {
     throw new Error(SINGLE_SELECT);
-  }
-
-  if (
-    select.limitOption !== 'LIMIT_OPTION_COUNT' ||
-    select.limitCount == null
-  ) {
-    throw new Error(LIMIT_REQUIRED);
   }
 }
 
