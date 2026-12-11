@@ -462,54 +462,6 @@ function requireNames(names: readonly string[], needed: number, label: string) {
   return names.slice(0, needed);
 }
 
-const extraCategoryNames = [
-  'Informática',
-  'Celulares e Acessórios',
-  'Áudio e Vídeo',
-  'Games',
-  'Beleza',
-  'Saúde',
-  'Pet Shop',
-  'Brinquedos',
-  'Moda Feminina',
-  'Moda Masculina',
-  'Calçados',
-  'Bebês',
-  'Automotivo',
-  'Ferramentas',
-  'Jardim',
-  'Móveis',
-  'Decoração',
-  'Cama, Mesa e Banho',
-  'Eletrodomésticos',
-  'Alimentos',
-  'Bebidas',
-  'Vinhos',
-  'Instrumentos Musicais',
-  'Fotografia',
-  'Relógios',
-  'Joias e Bijuterias',
-  'Óculos',
-  'Malas e Viagem',
-  'Camping',
-  'Fitness',
-  'Natação',
-  'Futebol',
-  'Artesanato',
-  'Material Escolar',
-  'Escritório',
-  'Impressão',
-  'Filmes e Séries',
-  'Música',
-  'HQs e Mangás',
-  'Educação',
-  'Idiomas',
-  'Construção',
-  'Iluminação',
-  'Segurança',
-  'Limpeza',
-];
-
 const extraCustomerNames = [
   'Igor Pereira',
   'Juliana Ferreira',
@@ -582,62 +534,50 @@ const extraLocations = [
   { city: 'Santos', state: 'SP' },
 ];
 
-const extraProductNames = [
-  'Monitor 27 polegadas',
-  'Mouse sem fio',
-  'Webcam Full HD',
-  'SSD 1 TB',
-  'Carregador USB-C',
-  'Smartwatch',
-  'Caixa de som Bluetooth',
-  'Tablet 10 polegadas',
-  'Roteador Wi-Fi',
-  'Headset gamer',
-  'Air fryer 4L',
-  'Liquidificador',
-  'Panela de pressão',
-  'Aspirador de pó',
-  'Ferro de passar',
-  'Jogo de cama casal',
-  'Toalha de banho',
-  'Luminária de mesa',
-  'Organizador de gaveta',
-  'Design Patterns',
-  'Refatoração',
-  'Domain-Driven Design',
-  '1984',
-  'Dom Casmurro',
-  'Corda de pular',
-  'Bola de futebol',
-  'Tênis de corrida',
-  'Garrafa térmica',
-  'Colchonete de yoga',
-  'Marca-texto',
-  'Grampeador',
-  'Pasta catálogo',
-  'Calculadora científica',
-  'Agenda 2026',
-  'Mochila escolar',
-  'Estojo',
-  'Régua de metal',
-  'Bloco de notas',
+const extraProducts = [
+  { name: 'Monitor 27 polegadas', categoryIndex: 0 },
+  { name: 'Mouse sem fio', categoryIndex: 0 },
+  { name: 'Webcam Full HD', categoryIndex: 0 },
+  { name: 'SSD 1 TB', categoryIndex: 0 },
+  { name: 'Carregador USB-C', categoryIndex: 0 },
+  { name: 'Smartwatch', categoryIndex: 0 },
+  { name: 'Caixa de som Bluetooth', categoryIndex: 0 },
+  { name: 'Tablet 10 polegadas', categoryIndex: 0 },
+  { name: 'Roteador Wi-Fi', categoryIndex: 0 },
+  { name: 'Headset gamer', categoryIndex: 0 },
+  { name: 'Air fryer 4L', categoryIndex: 1 },
+  { name: 'Liquidificador', categoryIndex: 1 },
+  { name: 'Panela de pressão', categoryIndex: 1 },
+  { name: 'Aspirador de pó', categoryIndex: 1 },
+  { name: 'Ferro de passar', categoryIndex: 1 },
+  { name: 'Jogo de cama casal', categoryIndex: 1 },
+  { name: 'Toalha de banho', categoryIndex: 1 },
+  { name: 'Luminária de mesa', categoryIndex: 1 },
+  { name: 'Organizador de gaveta', categoryIndex: 1 },
+  { name: 'Design Patterns', categoryIndex: 2 },
+  { name: 'Refatoração', categoryIndex: 2 },
+  { name: 'Domain-Driven Design', categoryIndex: 2 },
+  { name: '1984', categoryIndex: 2 },
+  { name: 'Dom Casmurro', categoryIndex: 2 },
+  { name: 'Corda de pular', categoryIndex: 3 },
+  { name: 'Bola de futebol', categoryIndex: 3 },
+  { name: 'Tênis de corrida', categoryIndex: 3 },
+  { name: 'Garrafa térmica', categoryIndex: 3 },
+  { name: 'Colchonete de yoga', categoryIndex: 3 },
+  { name: 'Marca-texto', categoryIndex: 4 },
+  { name: 'Grampeador', categoryIndex: 4 },
+  { name: 'Pasta catálogo', categoryIndex: 4 },
+  { name: 'Calculadora científica', categoryIndex: 4 },
+  { name: 'Agenda 2026', categoryIndex: 4 },
+  { name: 'Mochila escolar', categoryIndex: 4 },
+  { name: 'Estojo', categoryIndex: 4 },
+  { name: 'Régua de metal', categoryIndex: 4 },
+  { name: 'Bloco de notas', categoryIndex: 4 },
 ];
 
 const PRICE_CENTS = [
   2990, 4990, 8990, 12990, 18990, 24990, 45990, 79990, 129990, 249990,
 ];
-
-const categoryRows = [
-  ...categoryData,
-  ...requireNames(
-    extraCategoryNames,
-    MIN_ROWS - categoryData.length,
-    'categories',
-  ).map((name, index) => ({
-    id: seedId(1, categoryData.length + index + 1),
-    name,
-  })),
-] satisfies (typeof categories.$inferInsert)[];
 
 const customerRows = [
   ...customerData,
@@ -659,13 +599,17 @@ const customerRows = [
   }),
 ] satisfies (typeof customers.$inferInsert)[];
 
+const productsNeeded = MIN_ROWS - productData.length;
+
+if (extraProducts.length < productsNeeded) {
+  throw new Error(
+    `Seed needs ${productsNeeded} extra products, but only ${extraProducts.length} were provided.`,
+  );
+}
+
 const productRows = [
   ...productData,
-  ...requireNames(
-    extraProductNames,
-    MIN_ROWS - productData.length,
-    'products',
-  ).map((name, index) => {
+  ...extraProducts.slice(0, productsNeeded).map((product, index) => {
     const sequence = productData.length + index + 1;
     const priceCents =
       PRICE_CENTS[index % PRICE_CENTS.length] + (index % 3) * 1000;
@@ -673,12 +617,11 @@ const productRows = [
 
     return {
       id: seedId(3, sequence),
-      name,
+      name: product.name,
       price: money(priceCents),
       costPrice: money(costCents),
       stockQuantity: 3 + ((index * 7) % 97),
-      categoryId:
-        categoryRows[(index + categoryData.length) % categoryRows.length].id,
+      categoryId: categoryData[product.categoryIndex].id,
     };
   }),
 ] satisfies (typeof products.$inferInsert)[];
@@ -739,7 +682,7 @@ const orderItemRows = [
 ] satisfies (typeof orderItems.$inferInsert)[];
 
 const rowCounts = {
-  categories: categoryRows.length,
+  categories: categoryData.length,
   customers: customerRows.length,
   products: productRows.length,
   orders: orderRows.length,
@@ -747,7 +690,7 @@ const rowCounts = {
 };
 
 for (const [table, count] of Object.entries(rowCounts)) {
-  if (count < MIN_ROWS) {
+  if (table !== 'categories' && count < MIN_ROWS) {
     throw new Error(
       `Seed for ${table} has ${count} rows; expected at least ${MIN_ROWS}.`,
     );
@@ -756,7 +699,7 @@ for (const [table, count] of Object.entries(rowCounts)) {
 
 async function seed() {
   await db.transaction(async (tx) => {
-    await tx.insert(categories).values(categoryRows).onConflictDoNothing();
+    await tx.insert(categories).values(categoryData).onConflictDoNothing();
 
     await tx.insert(customers).values(customerRows).onConflictDoNothing();
 
