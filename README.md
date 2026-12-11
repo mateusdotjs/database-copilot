@@ -1,6 +1,6 @@
 # Database Copilot
 
-An agentic text-to-SQL app. You ask a question in plain language about a sample store database. A LangGraph agent reads the schema, writes read-only SQL, runs it, and answers in text. The same database operations are exposed as an MCP server for other agents.
+An agentic text-to-SQL app. You ask a question in plain language about a sample store database. A LangGraph agent reads the schema, writes read-only SQL, runs it, and answers in text.
 
 The UI is a single input with a few example questions (best-selling product, customers in São Paulo, revenue by category, total order value).
 
@@ -12,14 +12,12 @@ The interesting part is the agent loop. Everything else is there to host it.
 
 **Model.** Two [LangChain](https://js.langchain.com/) chat models are backed by [OpenRouter](https://openrouter.ai/) (`@langchain/openrouter`) and share `OPENROUTER_API_KEY`. `ANSWER_MODEL` answers from the database. `CLASSIFIER_AGENT_MODEL` only decides whether the question is in scope. Both are `nvidia/nemotron-3.5-lightning:free`. Either id can be swapped without touching the graph.
 
-**Tools.** The graph loads the schema and injects it into the prompt. The in-app model only binds `execute_query`, which calls the database service directly. The model never gets a database connection. `execute_query` uses a Postgres role limited to `SELECT`.
+**Tools.** The graph loads the schema in a node and injects it into the prompt. The model only binds `execute_query`, a LangChain tool that calls the database service directly. The model never gets a database connection. `execute_query` uses a Postgres role limited to `SELECT`.
 
-**MCP.** [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview) exposes the same two operations as a server named `db-copilot` at `/mcp`, for other agents. The in-app agent does not connect to it.
+- Schema loading returns public columns, distinct `status` values, and foreign keys from `information_schema`.
+- `execute_query` runs one `SELECT` that includes a `LIMIT`, after a parse check that rejects anything else.
 
-- `get_schema` returns public columns and foreign keys from `information_schema`.
-- `execute_query` runs the SQL the caller wrote.
-
-**API.** [NestJS](https://nestjs.com/) hosts the MCP server, the agent, and `POST /questions`. [Drizzle](https://orm.drizzle.team/) talks to Postgres for the read-only tool connection and for the schema migrations.
+**API.** [NestJS](https://nestjs.com/) hosts the agent and `POST /questions`. [Drizzle](https://orm.drizzle.team/) talks to Postgres for the read-only tool connection and for the schema migrations.
 
 **Data.** PostgreSQL 18 in Docker. Sample tables: categories, customers, products, orders, and order items.
 
@@ -47,7 +45,7 @@ Start Postgres:
 docker compose up -d
 ```
 
-This creates the `app` database and a read-only user (`mcp_user`). The init script runs only the first time the volume is created.
+This creates the `app` database and a read-only user (`readonly_user`). The init script runs only the first time the volume is created.
 
 Create `api/.env` from the example and set `OPENROUTER_API_KEY`:
 

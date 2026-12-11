@@ -2,9 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { McpModule } from '@nestjs/mcp';
-import { DbCopilotModule } from './db-copilot/db-copilot.module.js';
 import { QuestionsModule } from './questions/questions.module.js';
+import { ResultsModule } from './results/results.module.js';
 
 @Module({
   imports: [
@@ -28,12 +27,8 @@ import { QuestionsModule } from './questions/questions.module.js';
         connection: config.getOrThrow('DATABASE_URL_READONLY'),
       }),
     }),
-    McpModule.forRoot({
-      name: 'db-copilot',
-      version: '1.0.0',
-      include: [DbCopilotModule],
-    }),
     QuestionsModule,
+    ResultsModule,
   ],
   controllers: [],
   providers: [],

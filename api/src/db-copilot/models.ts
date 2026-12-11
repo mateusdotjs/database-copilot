@@ -13,6 +13,7 @@ export class Models {
     this.answer = new ChatOpenRouter({
       model: config.getOrThrow('ANSWER_MODEL'),
       apiKey,
+      temperature: 0,
     });
     this.classifier = new ChatOpenRouter({
       model: config.getOrThrow('CLASSIFIER_AGENT_MODEL'),
