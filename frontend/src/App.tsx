@@ -12,7 +12,6 @@ const suggestions = [
 
 type AskResponse = {
   answer: string
-  queries: string[]
   columns: ResultPage['columns']
   rows: ResultPage['rows']
   pagination: ResultPage['pagination'] | null
@@ -108,18 +107,6 @@ export default function App() {
                     pagination: ask.data.pagination,
                   }}
                 />
-              </div>
-            )}
-            {ask.data.queries.length > 0 && (
-              <div className="mt-4 flex flex-col gap-2">
-                {ask.data.queries.map((query, index) => (
-                  <pre
-                    key={index}
-                    className="overflow-x-auto rounded-2xl border border-neutral-300 bg-white p-4 font-mono text-sm text-neutral-800"
-                  >
-                    {query}
-                  </pre>
-                ))}
               </div>
             )}
           </>

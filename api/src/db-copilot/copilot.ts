@@ -36,16 +36,15 @@ export class Copilot {
         { recursionLimit: 8 },
       );
 
-      const { answer, queries } = readAnswer(state);
+      const { answer, hasResult } = readAnswer(state);
 
       return {
         answer,
-        queries,
-        result: queries.length > 0 ? this.results.getLastResult() : null,
+        result: hasResult ? this.results.getLastResult() : null,
       };
     } catch (error) {
       if (error instanceof GraphRecursionError) {
-        return { answer: EMPTY_ANSWER, queries: [], result: null };
+        return { answer: EMPTY_ANSWER, result: null };
       }
 
       throw error;

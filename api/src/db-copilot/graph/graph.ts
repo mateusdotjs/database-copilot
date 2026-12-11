@@ -12,18 +12,18 @@ export const OUT_OF_SCOPE_ANSWER =
 
 export function readAnswer(state: typeof stateSchema.State) {
   if (!state.inScope) {
-    return { answer: OUT_OF_SCOPE_ANSWER, queries: [] };
+    return { answer: OUT_OF_SCOPE_ANSWER, hasResult: false };
   }
 
   const text = state.messages.at(-1)?.text.trim() ?? '';
 
   return {
     answer: text || EMPTY_ANSWER,
-    queries: text ? readQueries(state) : [],
+    hasResult: text ? hasSuccessfulQuery(state) : false,
   };
 }
 
-function readQueries(state: typeof stateSchema.State) {
+function hasSuccessfulQuery(state: typeof stateSchema.State) {
   const succeeded = new Set(
     state.messages.flatMap((message) => {
       if (
@@ -38,26 +38,17 @@ function readQueries(state: typeof stateSchema.State) {
     }),
   );
 
-  const query = state.messages
-    .flatMap((message) => {
-      if (!AIMessage.isInstance(message)) {
-        return [];
-      }
-
-      return (message.tool_calls ?? []).flatMap((call) => {
-        const sql = call.args.query;
-
-        return call.name === 'execute_query' &&
-          typeof sql === 'string' &&
+  return state.messages.some(
+    (message) =>
+      AIMessage.isInstance(message) &&
+      (message.tool_calls ?? []).some(
+        (call) =>
+          call.name === 'execute_query' &&
+          typeof call.args.query === 'string' &&
           call.id != null &&
-          succeeded.has(call.id)
-          ? [sql]
-          : [];
-      });
-    })
-    .at(-1);
-
-  return query ? [query] : [];
+          succeeded.has(call.id),
+      ),
+  );
 }
 
 export function routeAfterClassify(state: typeof stateSchema.State) {
